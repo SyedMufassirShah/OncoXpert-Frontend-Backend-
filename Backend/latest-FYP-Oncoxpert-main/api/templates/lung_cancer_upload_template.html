@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload Breast Cancer Image</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            background-color: #f9f9f9;
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            display: inline-block;
+            border-radius: 10px;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .malignant {
+            color: #c0392b;
+        }
+        .benign {
+            color: #27ae60;
+        }
+        img {
+            margin-top: 20px;
+            max-width: 300px;
+            max-height: 300px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .error {
+            color: red;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Upload an Image for Lung Cancer Detection</h1>
+
+    <form action="{% url 'predict_lung_cancer' %}" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="file" required><br><br>
+        <button type="submit">Predict</button>
+    </form>
+
+    {% if prediction %}
+        <div class="result {% if 'Malignant' in prediction %}malignant{% else %}benign{% endif %}">
+            <h2>{{ prediction }}</h2>
+            {% if confidence %}
+                <p><strong>Confidence Score:</strong> {{ confidence }}</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if error %}
+        <div class="error">
+            <h2>Error: {{ error }}</h2>
+        </div>
+    {% endif %}
+
+    {% if image_url %}
+        <h2>Uploaded Image:</h2>
+        <img src="{{ image_url }}" alt="Uploaded Image">
+    {% endif %}
+</body>
+</html>
